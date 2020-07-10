@@ -3,7 +3,7 @@
 Summary: Mailing list manager with built in Web access
 Name: mailman
 Version: 2.1.29
-Release: 9%{?dist}
+Release: 10%{?dist}
 Epoch: 3
 Group: Applications/Internet
 Source0: ftp://ftp.gnu.org/pub/gnu/mailman/mailman-%{version}.tgz
@@ -30,6 +30,7 @@ Patch21: mailman-2.1.13-env-python.patch
 Patch22: mailman-2.1.15-check_perms.patch
 Patch24: mailman-specify_python_version.patch
 Patch25: mailman-CVE-2020-12137.patch
+Patch26: mailman-bouncer_oom_crash.patch
 
 
 License: GPLv2+
@@ -120,6 +121,7 @@ additional installation steps, these are described in:
 %patch22 -p1
 %patch24 -p1 -b .python_version
 %patch25 -p0 -b .cve_obj_mime
+%patch26 -p0 -b .bouncer_match
 
 #cp $RPM_SOURCE_DIR/mailman.INSTALL.REDHAT.in INSTALL.REDHAT.in
 cp %{SOURCE5} INSTALL.REDHAT.in
@@ -573,6 +575,9 @@ exit 0
 %dir %attr(775,root,%{mmgroup}) %{lockdir}
 
 %changelog
+* Mon May 25 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-10
+- Fix match patter to reduce false allocation 
+
 * Mon May 25 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-9
 - Fix for CVE-2020-12137
 
