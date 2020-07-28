@@ -3,7 +3,7 @@
 Summary: Mailing list manager with built in Web access
 Name: mailman
 Version: 2.1.29
-Release: 4%{?dist}
+Release: 10%{?dist}
 Epoch: 3
 Group: Applications/Internet
 Source0: ftp://ftp.gnu.org/pub/gnu/mailman/mailman-%{version}.tgz
@@ -29,6 +29,8 @@ Patch13: mailman-2.1.9-unicode.patch
 Patch21: mailman-2.1.13-env-python.patch
 Patch22: mailman-2.1.15-check_perms.patch
 Patch24: mailman-specify_python_version.patch
+Patch25: mailman-CVE-2020-12137.patch
+Patch26: mailman-bouncer_oom_crash.patch
 
 
 License: GPLv2+
@@ -118,6 +120,8 @@ additional installation steps, these are described in:
 %patch21 -p1
 %patch22 -p1
 %patch24 -p1 -b .python_version
+%patch25 -p0 -b .cve_obj_mime
+%patch26 -p0 -b .bouncer_match
 
 #cp $RPM_SOURCE_DIR/mailman.INSTALL.REDHAT.in INSTALL.REDHAT.in
 cp %{SOURCE5} INSTALL.REDHAT.in
@@ -283,8 +287,6 @@ cat > %{buildroot}%{mmdir}/templates/README <<EOF
 Templates have been moved to %{templatedir}.
 EOF
 
-# byte-compile %{mmdir}
-#py_byte_compile %{__python} %{buildroot}%{mmdir}
 find %{buildroot}%{mmdir} -type f -a -name "*.py" -print0 | xargs -0 %{__python2} -c 'import py_compile, sys; [py_compile.compile(f, dfile=f.partition("$RPM_BUILD_ROOT")[2]) for f in sys.argv[1:]]' || :
 find %{buildroot}%{mmdir} -type f -a -name "*.py" -print0 | xargs -0 %{__python2} -O -c 'import py_compile, sys; [py_compile.compile(f, dfile=f.partition("$RPM_BUILD_ROOT")[2]) for f in sys.argv[1:]]' || :
 
@@ -296,8 +298,6 @@ chmod %{buildroot}/%{mmdir} -s -R
 # cgi-bin contains ELF executables which have to have setgid
 chmod g+s %{buildroot}/%{mmdir}/cgi-bin/*
 chmod g+s %{buildroot}/%{mmdir}/mail/mailman
-# no need for setgid in configdir
-chmod %{buildroot}/%{configdir} -s -R
 
 %pre
 
@@ -563,7 +563,7 @@ exit 0
 %config(noreplace) %{httpdconfdir}/%{httpdconffile}
 %config(noreplace) /etc/logrotate.d/%{name}
 /etc/smrsh/%{mail_wrapper}
-%dir %attr(755,root,%{mmgroup}) %{configdir}
+%dir %attr(2755,root,%{mmgroup}) %{configdir}
 %attr(0644, root, %{mmgroup}) %config(noreplace) %verify(not md5 size mtime) %{configdir}/sitelist.cfg
 %attr(775,root,%{mmgroup}) %{logdir}
 %{_prefix}/lib/tmpfiles.d/mailman.conf
@@ -575,6 +575,22 @@ exit 0
 %dir %attr(775,root,%{mmgroup}) %{lockdir}
 
 %changelog
+* Mon May 25 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-10
+- Fix match patter to reduce false allocation 
+
+* Mon May 25 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-9
+- Fix for CVE-2020-12137
+
+* Wed May  6 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-8
+- Drop unversioned python from comments.
+
+* Wed May  6 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-7
+- Change attr of /etc/mailman
+
+* Thu Apr 23 2020 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-6
+- Update run directory references (#1805954)
+- fix #1188043 - set 2775 permission for /etc/mailman
+
 * Mon Oct  8 2018 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.29-4
 - Resolves: #1636432 - Delete env python shebangs
 
