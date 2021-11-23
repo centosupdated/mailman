@@ -3,7 +3,7 @@
 Summary: Mailing list manager with built in Web access
 Name: mailman
 Version: 2.1.29
-Release: 12%{?dist}
+Release: 12%{?dist}.1
 Epoch: 3
 Group: Applications/Internet
 Source0: ftp://ftp.gnu.org/pub/gnu/mailman/mailman-%{version}.tgz
@@ -34,6 +34,7 @@ Patch26: mailman-bouncer_oom_crash.patch
 Patch27: mailman-2.1.29-login_content_injection.patch
 Patch28: mailman-2.1.29-options_content_njection.patch
 Patch29: mailman-2.1.29-cmd_reply_encoding.patch
+Patch30: mailmain-CVE-2021-42096-2021-42097.patch
 
 License: GPLv2+
 URL: http://www.list.org/
@@ -127,6 +128,7 @@ additional installation steps, these are described in:
 %patch27 -p0 -b .login_injection
 %patch28 -p0 -b .options_injection
 %patch29 -p0 -b .cmd_reply_encoding
+%patch30 -p1 -b .CVE-2021-42096-2021-42097
 
 #cp $RPM_SOURCE_DIR/mailman.INSTALL.REDHAT.in INSTALL.REDHAT.in
 cp %{SOURCE5} INSTALL.REDHAT.in
@@ -580,6 +582,11 @@ exit 0
 %dir %attr(775,root,%{mmgroup}) %{lockdir}
 
 %changelog
+* Tue Nov 09 2021 Martin Osvald <mosvald@redhat.com> - 3:2.1.29-12.1
+- Fix for CVE-2021-42096
+- Fix for CVE-2021-42097
+- Resolves: #2021139, #2020692
+
 * Mon Apr 12 2021 Tomas Korbar <tkorbar@redhat.com> - 3:2.1.29-12
 - Fix encoding handling of command replies
 - Resolves: rhzb#1907323
