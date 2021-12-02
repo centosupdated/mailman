@@ -1,10 +1,11 @@
+%global __python %{__python2}
 # Turn off the brp-python-bytecompile script
 %global __os_install_post %(echo '%{__os_install_post}' | sed -e 's!/usr/lib[^[:space:]]*/brp-python-bytecompile[[:space:]].*$!!g')
 
 Summary: Mailing list manager with built in Web access
 Name: mailman
 Version: 2.1.15
-Release: 30%{?dist}
+Release: 30%{?dist}.2
 Epoch: 3
 Group: Applications/Internet
 Source0: ftp://ftp.gnu.org/pub/gnu/mailman/mailman-%{version}.tgz
@@ -48,6 +49,9 @@ Patch27: mailman-2_1-xss_vulnerability.patch
 Patch28: mailman-findmember_decode.patch
 Patch29: mailman-long_text_description.patch
 Patch30: mailman-cve_2018_0618.patch
+Patch31: mailman-CVE-2016-6893.patch
+Patch32: mailman-CVE-2021-42097.patch
+Patch33: mailman-CVE-2021-44227.patch
 
 
 License: GPLv2+
@@ -581,6 +585,15 @@ exit 0
 %dir %attr(775,root,%{mmgroup}) %{lockdir}
 
 %changelog
+* Sun Nov 28 2021 Martin Osvald <mosvald@redhat.com> - 3:2.1.15-30.2
+- Fix for CVE-2021-44227
+- Resolves: #2026866
+
+* Tue Nov 09 2021 Martin Osvald <mosvald@redhat.com> - 3:2.1.15-30.1
+- Fix for CVE-2016-6893
+- Fix for CVE-2021-42097
+- Resolves: #2024884, #2020688
+
 * Wed Jul 31 2019 Pavel Zhukov <pzhukov@redhat.com> - 3:2.1.15-30
 - Resolves: #1599692 - Sanitize input on listinfo page (CVE-2018-0618)
 
